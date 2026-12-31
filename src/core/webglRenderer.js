@@ -170,7 +170,7 @@ export class WebGLAtlasRenderer {
 
     gl.bindVertexArray(null);
 
-    if (name === 'plane' || name === 'terrain' || name === 'pottery' || name === 'shell' || name === 'ocean') {
+    if (name === 'plane' || name === 'terrain' || name === 'pottery' || name === 'shell' || name === 'ocean' || name === 'terrace' || name === 'foliage' || name === 'trunk' || name === 'basalt' || name === 'crystal') {
       gl.disable(gl.CULL_FACE);
     } else {
       gl.enable(gl.CULL_FACE);
@@ -321,7 +321,7 @@ export class WebGLAtlasRenderer {
 
     gl.viewport(0, 0, w, h);
     gl.enable(gl.DEPTH_TEST);
-    if (this.currentGeometry === 'plane' || this.currentGeometry === 'terrain' || this.currentGeometry === 'pottery' || this.currentGeometry === 'shell' || this.currentGeometry === 'ocean') {
+    if (this.currentGeometry === 'plane' || this.currentGeometry === 'terrain' || this.currentGeometry === 'pottery' || this.currentGeometry === 'shell' || this.currentGeometry === 'ocean' || this.currentGeometry === 'terrace' || this.currentGeometry === 'foliage' || this.currentGeometry === 'trunk' || this.currentGeometry === 'basalt' || this.currentGeometry === 'crystal') {
       gl.disable(gl.CULL_FACE);
     } else {
       gl.enable(gl.CULL_FACE);

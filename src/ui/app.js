@@ -26,6 +26,7 @@ const compareSelectEl = document.getElementById('compare-select');
 const compareSplitEl = document.getElementById('compare-split');
 const splitDividerEl = document.getElementById('split-divider');
 const materialSearchEl = document.getElementById('material-search');
+const geometrySelectEl = document.getElementById('geometry-select');
 const autoStageEl = document.getElementById('auto-stage');
 const displaceModeEl = document.getElementById('displace-mode');
 const displaceModeLabelEl = document.getElementById('displace-mode-label');
@@ -367,6 +368,7 @@ document.querySelectorAll('.filter-btn').forEach((btn) => {
 });
 
 function syncGeometryButtons(geo) {
+  if (geometrySelectEl) geometrySelectEl.value = geo;
   document.querySelectorAll('[data-geo]').forEach((b) => {
     b.classList.toggle('active', b.dataset.geo === geo);
   });
@@ -415,7 +417,15 @@ if (displaceAmpEl) {
   });
 }
 
-// Geometry switchers
+// Geometry switchers (quick chips + full 14-model selector)
+if (geometrySelectEl) {
+  geometrySelectEl.addEventListener('change', () => {
+    const geo = geometrySelectEl.value;
+    syncGeometryButtons(geo);
+    renderer.setGeometry(geo);
+  });
+}
+
 document.querySelectorAll('[data-geo]').forEach((btn) => {
   btn.addEventListener('click', () => {
     syncGeometryButtons(btn.dataset.geo);

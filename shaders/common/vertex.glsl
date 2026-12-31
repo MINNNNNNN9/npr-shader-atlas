@@ -50,12 +50,13 @@ void main() {
   vec3 norm = normalize(aNormal);
 
   if (uDisplaceMode > 0.5 && uDisplaceAmp > 0.001) {
+    float a = uDisplaceAmp;
+
     if (uDisplaceMode < 1.5) {
       // Mode 1: Real 3D Gerstner Ocean Waves (4 layered directional wave trains)
       vec3 disp = vec3(0.0);
       vec3 T = vec3(1.0, 0.0, 0.0);
       vec3 B = vec3(0.0, 0.0, 1.0);
-      float a = uDisplaceAmp;
 
       addGerstnerWave(pos.xz, vec2(1.0, 0.35), 2.35, 0.135 * a, 0.52, 1.65, disp, T, B);
       addGerstnerWave(pos.xz, vec2(0.42, -0.91), 3.60, 0.080 * a, 0.44, 2.10, disp, T, B);
@@ -69,25 +70,24 @@ void main() {
         pos += norm * (disp.y * 0.55);
       }
     } else if (uDisplaceMode < 2.5) {
-      // Mode 2: Gentle Water Surface Ripples & Swell
+      // Mode 2: Gentle Water Surface Ripples & Terrace Pool Shimmer
       vec3 disp = vec3(0.0);
       vec3 T = vec3(1.0, 0.0, 0.0);
       vec3 B = vec3(0.0, 0.0, 1.0);
-      float a = uDisplaceAmp;
 
-      addGerstnerWave(pos.xz, vec2(0.85, 0.52), 4.2, 0.038 * a, 0.20, 1.45, disp, T, B);
-      addGerstnerWave(pos.xz, vec2(-0.60, 0.80), 6.8, 0.022 * a, 0.18, 1.95, disp, T, B);
-      addGerstnerWave(pos.xz, vec2(0.30, -0.95), 9.5, 0.012 * a, 0.12, 2.50, disp, T, B);
+      addGerstnerWave(pos.xz, vec2(0.85, 0.52), 4.2, 0.036 * a, 0.18, 1.45, disp, T, B);
+      addGerstnerWave(pos.xz, vec2(-0.60, 0.80), 6.8, 0.020 * a, 0.16, 1.95, disp, T, B);
+      addGerstnerWave(pos.xz, vec2(0.30, -0.95), 9.5, 0.011 * a, 0.10, 2.50, disp, T, B);
 
-      if (abs(norm.y) > 0.55) {
-        pos += disp;
-        norm = normalize(mix(norm, normalize(cross(B, T)), 0.72));
-      } else {
-        pos += norm * (disp.y * 0.5);
+      float flatWaterMask = smoothstep(0.82, 0.96, norm.y);
+      if (flatWaterMask > 0.01) {
+        pos += disp * flatWaterMask;
+        norm = normalize(mix(norm, normalize(cross(B, T)), 0.70 * flatWaterMask));
+      } else if (abs(norm.y) <= 0.55) {
+        pos += norm * (disp.y * 0.35);
       }
     } else if (uDisplaceMode < 3.5) {
-      // Mode 3: Wind Billow / Hanging Fabric & Foliage Sway
-      float a = uDisplaceAmp;
+      // Mode 3: Hanging Cloth / Textile Wind Billow
       if (abs(norm.z) > 0.7) {
         float pin = smoothstep(1.0, 0.12, aUv.y);
         float w1 = sin(pos.x * 3.2 - uTime * 2.3 + pos.y * 1.1);
@@ -100,15 +100,23 @@ void main() {
         pos.z += dz;
         norm = normalize(vec3(-dZdx, -dZdy, 1.0));
       } else {
-        float sway = sin(uTime * 1.9 + pos.y * 2.2) * 0.10 * a * clamp(pos.y + 0.8, 0.0, 1.6);
+        float sway = sin(uTime * 1.9 + pos.y * 2.2) * 0.09 * a;
         pos.x += sway;
       }
+    } else if (uDisplaceMode < 4.5) {
+      // Mode 4: Root-Anchored Botanical Wind Sway (Silvergrass Foliage & Bamboo Culms)
+      float heightFactor = pow(clamp((pos.y + 0.95) / 1.9, 0.0, 1.0), 1.65);
+      float phase = pos.x * 2.1 + pos.z * 1.7;
+      float gust = sin(uTime * 1.85 + phase) + 0.42 * sin(uTime * 3.35 - phase * 1.4);
+      float crossGust = cos(uTime * 1.45 + phase * 0.85) * 0.45;
+      pos.x += gust * 0.16 * a * heightFactor;
+      pos.z += crossGust * 0.11 * a * heightFactor;
+      pos.y -= abs(gust) * 0.04 * a * heightFactor;
     } else {
-      // Mode 4: Procedural 3D Geological Surface Relief
-      float a = uDisplaceAmp;
+      // Mode 5: Procedural 3D Geological Surface Relief
       float r1 = sin(pos.x * 4.5 + pos.z * 3.8) * cos(pos.y * 4.2 - pos.z * 3.1);
       float r2 = sin(pos.x * 9.2 - pos.z * 8.4 + pos.y * 6.0) * 0.35;
-      pos += norm * ((r1 + r2) * 0.075 * a);
+      pos += norm * ((r1 + r2) * 0.068 * a);
     }
   }
 
