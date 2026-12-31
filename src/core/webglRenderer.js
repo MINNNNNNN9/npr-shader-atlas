@@ -43,6 +43,7 @@ export class WebGLAtlasRenderer {
       outlineThreshold: 0.18,
       kuwaharaMix: 0.0,
       halftoneMix: 0.0,
+      bloomStrength: 0.0,
       paperGrain: 0.18,
       vignette: 0.28,
       saturation: 1.05,
@@ -130,6 +131,7 @@ export class WebGLAtlasRenderer {
       'uOutlineThreshold',
       'uKuwaharaMix',
       'uHalftoneMix',
+      'uBloomStrength',
       'uPaperGrain',
       'uVignette',
       'uSaturation',
@@ -379,6 +381,7 @@ export class WebGLAtlasRenderer {
       gl.uniform1f(this.postLocations.get('uOutlineThreshold'), this.post.outlineThreshold);
       gl.uniform1f(this.postLocations.get('uKuwaharaMix'), this.post.kuwaharaMix);
       gl.uniform1f(this.postLocations.get('uHalftoneMix'), this.post.halftoneMix);
+      gl.uniform1f(this.postLocations.get('uBloomStrength'), this.post.bloomStrength);
       gl.uniform1f(this.postLocations.get('uPaperGrain'), this.post.paperGrain);
       gl.uniform1f(this.postLocations.get('uVignette'), this.post.vignette);
       gl.uniform1f(this.postLocations.get('uSaturation'), this.post.saturation);

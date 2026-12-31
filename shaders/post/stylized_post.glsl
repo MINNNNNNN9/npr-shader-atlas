@@ -10,6 +10,7 @@ uniform float uOutlineStrength;
 uniform float uOutlineThreshold;
 uniform float uKuwaharaMix;
 uniform float uHalftoneMix;
+uniform float uBloomStrength;
 uniform float uPaperGrain;
 uniform float uVignette;
 uniform float uSaturation;
@@ -85,6 +86,23 @@ void main() {
   float gy = -tl - 2.0 * t - tr + bl + 2.0 * b + br;
   float edge = sqrt(gx * gx + gy * gy);
   float inkMask = smoothstep(uOutlineThreshold, uOutlineThreshold + 0.12, edge) * uOutlineStrength;
+
+  // Soft 9-tap stylized bright-pass Bloom
+  if (uBloomStrength > 0.001) {
+    vec3 bloomAccum = vec3(0.0);
+    float weightSum = 0.0;
+    vec2 spread = uTexelSize * 3.5;
+    for (int y = -1; y <= 1; y++) {
+      for (int x = -1; x <= 1; x++) {
+        float w = (x == 0 && y == 0) ? 0.25 : ((x == 0 || y == 0) ? 0.125 : 0.0625);
+        vec3 s = texture(uSceneTex, vUv + vec2(float(x), float(y)) * spread).rgb;
+        float bright = smoothstep(0.58, 0.95, luma(s));
+        bloomAccum += s * bright * w;
+        weightSum += w;
+      }
+    }
+    base += (bloomAccum / max(weightSum, 0.001)) * uBloomStrength * 1.15;
+  }
 
   // Saturation grading
   float gray = luma(base);
