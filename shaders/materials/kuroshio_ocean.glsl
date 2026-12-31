@@ -33,12 +33,20 @@ void main() {
 
   float swell = domainWarpFbm(flowUv, 1.35);
   vec3 cell = worley2D(flowUv * 2.2 - vec2(uTime * 0.22 * uFlowSpeed, uTime * 0.11 * uFlowSpeed), 0.9);
-  float crest = smoothstep(uFoamThreshold, uFoamThreshold + 0.14, swell + (cell.y - cell.x) * 0.35);
+
+  // Couple real 3D displaced wave elevation into crest foam & turquoise subsurface tint
+  float upMask = smoothstep(0.35, 0.85, N.y);
+  float waveHeightBoost = clamp(vLocalPos.y * 1.65, -0.25, 0.45) * upMask;
+  float crest = smoothstep(uFoamThreshold, uFoamThreshold + 0.14, swell + (cell.y - cell.x) * 0.35 + waveHeightBoost * 0.48);
 
   float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.6);
-  vec3 waterBase = mix(uDeepColor, uShallowColor, clamp(swell * 0.85 + fresnel * 0.55, 0.0, 1.0));
+  vec3 waterBase = mix(
+    uDeepColor,
+    uShallowColor,
+    clamp(swell * 0.78 + fresnel * 0.52 + max(waveHeightBoost, 0.0) * 0.75, 0.0, 1.0)
+  );
 
-  vec3 perturbedN = normalize(N + vec3(swell - 0.5, (cell.x - 0.5) * 0.5, swell - 0.5) * 0.28);
+  vec3 perturbedN = normalize(N + vec3(swell - 0.5, (cell.x - 0.5) * 0.5, swell - 0.5) * 0.24);
   vec3 lit = applyCelLighting(
     waterBase,
     perturbedN,

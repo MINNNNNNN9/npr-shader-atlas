@@ -1,6 +1,7 @@
 import { MATERIAL_CATALOG } from '../core/catalog.js';
 import { composeShaderSource, createBrowserShaderLoader } from '../core/shaderComposer.js';
 import { WebGLAtlasRenderer } from '../core/webglRenderer.js';
+import { DISPLACE_MODE_LABELS, getStagePresetForMaterial } from '../core/stagePresets.js';
 
 const loadShader = createBrowserShaderLoader('./shaders/');
 const canvas = document.getElementById('gl-canvas');
@@ -25,7 +26,14 @@ const compareSelectEl = document.getElementById('compare-select');
 const compareSplitEl = document.getElementById('compare-split');
 const splitDividerEl = document.getElementById('split-divider');
 const materialSearchEl = document.getElementById('material-search');
+const geometrySelectEl = document.getElementById('geometry-select');
+const autoStageEl = document.getElementById('auto-stage');
+const displaceModeEl = document.getElementById('displace-mode');
+const displaceModeLabelEl = document.getElementById('displace-mode-label');
+const displaceAmpEl = document.getElementById('displace-amp');
+const displaceAmpValEl = document.getElementById('displace-amp-val');
 
+let autoStageEnabled = true;
 let activeCategory = 'all';
 let searchQuery = '';
 let activeMaterialId = MATERIAL_CATALOG[0].id;
@@ -172,6 +180,10 @@ async function selectMaterial(id, presetOverrides = null) {
   activeTitleEl.textContent = mat.name;
   activeSubtitleEl.textContent = `${mat.enName} · ${mat.shaderPath}`;
   activeDescEl.textContent = mat.description;
+
+  if (autoStageEnabled) {
+    applyMaterialStage(mat.id);
+  }
 
   renderMaterialList();
   renderUniformControls();
@@ -429,11 +441,68 @@ document.querySelectorAll('.filter-btn').forEach((btn) => {
   });
 });
 
-// Geometry switchers
+function syncGeometryButtons(geo) {
+  if (geometrySelectEl) geometrySelectEl.value = geo;
+  document.querySelectorAll('[data-geo]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.geo === geo);
+  });
+}
+
+function syncDisplacementUI(mode, amplitude) {
+  renderer.displacement.mode = mode;
+  renderer.displacement.amplitude = amplitude;
+  if (displaceModeEl) displaceModeEl.value = String(mode);
+  if (displaceModeLabelEl) displaceModeLabelEl.textContent = DISPLACE_MODE_LABELS[mode] || '靜態模型';
+  if (displaceAmpEl) displaceAmpEl.value = String(amplitude);
+  if (displaceAmpValEl) displaceAmpValEl.textContent = Number(amplitude).toFixed(2);
+}
+
+function applyMaterialStage(materialId) {
+  const stage = getStagePresetForMaterial(materialId);
+  renderer.setGeometry(stage.geometry);
+  syncGeometryButtons(stage.geometry);
+  syncDisplacementUI(stage.displaceMode, stage.displaceAmp);
+  renderer.orbit.pitch = stage.pitch;
+  renderer.orbit.distance = stage.distance;
+}
+
+if (autoStageEl) {
+  autoStageEl.addEventListener('change', () => {
+    autoStageEnabled = autoStageEl.checked;
+    if (autoStageEnabled) {
+      applyMaterialStage(activeMaterialId);
+    }
+  });
+}
+
+if (displaceModeEl) {
+  displaceModeEl.addEventListener('change', () => {
+    const mode = Number(displaceModeEl.value);
+    const amp = mode > 0 && renderer.displacement.amplitude < 0.05 ? 0.85 : renderer.displacement.amplitude;
+    syncDisplacementUI(mode, amp);
+  });
+}
+
+if (displaceAmpEl) {
+  displaceAmpEl.addEventListener('input', () => {
+    const amp = parseFloat(displaceAmpEl.value);
+    renderer.displacement.amplitude = amp;
+    if (displaceAmpValEl) displaceAmpValEl.textContent = amp.toFixed(2);
+  });
+}
+
+// Geometry switchers (quick chips + full 14-model selector)
+if (geometrySelectEl) {
+  geometrySelectEl.addEventListener('change', () => {
+    const geo = geometrySelectEl.value;
+    syncGeometryButtons(geo);
+    renderer.setGeometry(geo);
+  });
+}
+
 document.querySelectorAll('[data-geo]').forEach((btn) => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('[data-geo]').forEach((b) => b.classList.remove('active'));
-    btn.classList.add('active');
+    syncGeometryButtons(btn.dataset.geo);
     renderer.setGeometry(btn.dataset.geo);
   });
 });
@@ -550,8 +619,8 @@ function tick(now) {
   requestAnimationFrame(tick);
 }
 
-// Keyboard shortcuts: Up/Down materials, Space rotate, G source drawer, 1-8 geometry
-const GEO_KEYS = ['sphere', 'torus', 'cube', 'plane', 'terrain', 'pottery', 'rock', 'shell'];
+// Keyboard shortcuts: Up/Down materials, Space rotate, G source drawer, 1-9 geometry
+const GEO_KEYS = ['sphere', 'torus', 'cube', 'plane', 'terrain', 'pottery', 'rock', 'shell', 'ocean'];
 window.addEventListener('keydown', (e) => {
   if (e.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -568,10 +637,10 @@ window.addEventListener('keydown', (e) => {
     sourceDrawerEl.classList.toggle('hidden');
   } else if (e.key.toLowerCase() === 'r') {
     selectRandomMaterial();
-  } else if (e.key >= '1' && e.key <= '8') {
+  } else if (e.key >= '1' && e.key <= '9') {
     const geo = GEO_KEYS[Number(e.key) - 1];
     if (geo) {
-      document.querySelectorAll('[data-geo]').forEach((b) => b.classList.toggle('active', b.dataset.geo === geo));
+      syncGeometryButtons(geo);
       renderer.setGeometry(geo);
     }
   }

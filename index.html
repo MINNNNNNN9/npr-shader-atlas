@@ -37,17 +37,41 @@
       <div class="toolbar">
         <div class="toolbar-group">
           <span class="toolbar-label">模型</span>
+          <select id="geometry-select" class="chip-select" aria-label="選擇 3D 模型">
+            <optgroup label="自然地景">
+              <option value="ocean">海面（3D 波浪）</option>
+              <option value="basalt">柱狀玄武岩</option>
+              <option value="terrace">階梯梯田</option>
+              <option value="terrain">地形起伏</option>
+              <option value="rock">海岸岩礁</option>
+            </optgroup>
+            <optgroup label="植物與礦物">
+              <option value="foliage">芒草葉叢</option>
+              <option value="trunk">竹木樹幹</option>
+              <option value="crystal">礦物晶簇</option>
+              <option value="shell">海岸海螺</option>
+            </optgroup>
+            <optgroup label="工藝與基礎幾何">
+              <option value="pottery">陶罐器物</option>
+              <option value="plane">飄動平面</option>
+              <option value="sphere" selected>標準球體</option>
+              <option value="torus">環面</option>
+              <option value="cube">方塊</option>
+            </optgroup>
+          </select>
           <button class="chip-btn active" data-geo="sphere">球體</button>
-          <button class="chip-btn" data-geo="torus">環面</button>
-          <button class="chip-btn" data-geo="cube">方塊</button>
-          <button class="chip-btn" data-geo="plane">平面</button>
-          <button class="chip-btn" data-geo="terrain">地形</button>
-          <button class="chip-btn" data-geo="pottery">陶罐</button>
-          <button class="chip-btn" data-geo="rock">岩礁</button>
-          <button class="chip-btn" data-geo="shell">海螺</button>
+          <button class="chip-btn" data-geo="ocean">海面</button>
+          <button class="chip-btn" data-geo="basalt">岩柱</button>
+          <button class="chip-btn" data-geo="terrace">梯田</button>
+          <button class="chip-btn" data-geo="foliage">草叢</button>
+          <button class="chip-btn" data-geo="crystal">晶簇</button>
         </div>
 
         <div class="toolbar-group">
+          <label class="toggle-inline">
+            <input type="checkbox" id="auto-stage" checked />
+            <span>情境模型</span>
+          </label>
           <label class="toggle-inline">
             <input type="checkbox" id="compare-toggle" />
             <span>雙材質對比</span>
@@ -178,6 +202,33 @@
               <span id="post-temp-val">0.00</span>
             </div>
             <input type="range" id="post-temp" min="-1" max="1" step="0.05" value="0" />
+          </label>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <h3>動態幾何起伏（Vertex Motion）</h3>
+        <div class="controls-grid">
+          <label class="control-row">
+            <div class="control-meta">
+              <span>動態模式</span>
+              <span id="displace-mode-label">3D 海浪（Gerstner）</span>
+            </div>
+            <select id="displace-mode" class="chip-select" aria-label="頂點動態模式">
+              <option value="0">靜態模型</option>
+              <option value="1">3D 海浪（Gerstner）</option>
+              <option value="2">水面漣漪</option>
+              <option value="3">飄動布面</option>
+              <option value="4">草木搖曳</option>
+              <option value="5">地質起伏</option>
+            </select>
+          </label>
+          <label class="control-row">
+            <div class="control-meta">
+              <span>起伏振幅</span>
+              <span id="displace-amp-val">1.00</span>
+            </div>
+            <input type="range" id="displace-amp" min="0" max="2" step="0.05" value="1" />
           </label>
         </div>
       </div>
