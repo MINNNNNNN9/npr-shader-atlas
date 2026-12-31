@@ -4,6 +4,16 @@
 
 延續 3D 風格化美術與 *Islefire（嶼火）* 的視覺方向，打造一個**零外部依賴、開啟瀏覽器即可即時調參**的純程式碼程序化材質與著色器庫。
 
+> 專案已配置 GitHub Actions 自動部署至 **GitHub Pages**（見 `.github/workflows/deploy-pages.yml`），推上 `main` 即自動建置並發布線上互動版工作室。
+
+## 工作室預覽
+
+![NPR Shader Atlas — 黑潮海浪（Kuroshio Ocean）](docs/screenshots/studio-kuroshio.png)
+
+| 漆器描金（Kajiya-Kay 各向異性拉絲與蒔繪金箔） | SDF 幾何布林實驗室（2D 有號距離場視覺化） |
+| :---: | :---: |
+| ![漆器描金](docs/screenshots/studio-lacquer-gold.png) | ![SDF 幾何布林實驗室](docs/screenshots/studio-noise-sdf.png) |
+
 ## 特色與功能
 
 - **39 組雙後端程序化材質（100% GLSL 300 es + WGSL 覆蓋）**：不依賴外部貼圖檔，所有肌理皆由底層數學庫（Perlin、Simplex、Worley、FBM / Ridged、Domain Warping、Curl Noise、2D SDF 布林運算、Gabor 定向波紋）即時合成。
