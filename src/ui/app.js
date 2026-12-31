@@ -369,6 +369,18 @@ document.getElementById('auto-rotate').addEventListener('change', (e) => {
   renderer.autoRotate = e.target.checked;
 });
 
+function selectRandomMaterial() {
+  const candidates = MATERIAL_CATALOG.filter((m) => m.id !== activeMaterialId);
+  if (candidates.length === 0) return;
+  const picked = candidates[Math.floor(Math.random() * candidates.length)];
+  selectMaterial(picked.id);
+}
+
+const randomMatBtn = document.getElementById('random-material');
+if (randomMatBtn) {
+  randomMatBtn.addEventListener('click', selectRandomMaterial);
+}
+
 document.getElementById('reset-params').addEventListener('click', () => {
   const mat = MATERIAL_CATALOG.find((m) => m.id === activeMaterialId);
   if (!mat) return;
@@ -480,6 +492,8 @@ window.addEventListener('keydown', (e) => {
     if (rotEl) rotEl.checked = renderer.autoRotate;
   } else if (e.key.toLowerCase() === 'g') {
     sourceDrawerEl.classList.toggle('hidden');
+  } else if (e.key.toLowerCase() === 'r') {
+    selectRandomMaterial();
   } else if (e.key >= '1' && e.key <= '8') {
     const geo = GEO_KEYS[Number(e.key) - 1];
     if (geo) {

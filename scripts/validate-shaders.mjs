@@ -166,6 +166,21 @@ async function main() {
           `${mat.shaderPath}: uniform "${u.name}" type mismatch (catalog=${expectedType}, glsl=${actualType})`
         );
       }
+      if (u.type === 'float') {
+        if (typeof u.min !== 'number' || typeof u.max !== 'number' || u.min >= u.max) {
+          throw new Error(`${mat.id}: float uniform "${u.name}" has invalid min/max bounds`);
+        }
+        if (typeof u.step !== 'number' || u.step <= 0) {
+          throw new Error(`${mat.id}: float uniform "${u.name}" must have step > 0`);
+        }
+        if (typeof u.value !== 'number' || u.value < u.min || u.value > u.max) {
+          throw new Error(`${mat.id}: float uniform "${u.name}" default value (${u.value}) out of [${u.min}, ${u.max}]`);
+        }
+      } else if (u.type === 'color') {
+        if (typeof u.value !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(u.value)) {
+          throw new Error(`${mat.id}: color uniform "${u.name}" must be #RRGGBB hex (got "${u.value}")`);
+        }
+      }
     }
 
     if (useGlslang) {
