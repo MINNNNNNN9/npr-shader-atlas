@@ -378,6 +378,18 @@ document.getElementById('reset-params').addEventListener('click', () => {
   renderUniformControls();
 });
 
+const saveSnapshotBtn = document.getElementById('save-snapshot');
+if (saveSnapshotBtn) {
+  saveSnapshotBtn.addEventListener('click', () => {
+    renderer.render(performance.now() / 1000, 0);
+    const dataUrl = canvas.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = `${activeMaterialId}-${renderer.currentGeometry}.png`;
+    a.click();
+  });
+}
+
 document.getElementById('toggle-source').addEventListener('click', () => {
   sourceDrawerEl.classList.toggle('hidden');
 });
@@ -452,8 +464,8 @@ function tick(now) {
   requestAnimationFrame(tick);
 }
 
-// Keyboard shortcuts: Up/Down materials, Space rotate, G source drawer, 1-7 geometry
-const GEO_KEYS = ['sphere', 'torus', 'cube', 'plane', 'terrain', 'pottery', 'rock'];
+// Keyboard shortcuts: Up/Down materials, Space rotate, G source drawer, 1-8 geometry
+const GEO_KEYS = ['sphere', 'torus', 'cube', 'plane', 'terrain', 'pottery', 'rock', 'shell'];
 window.addEventListener('keydown', (e) => {
   if (e.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -468,7 +480,7 @@ window.addEventListener('keydown', (e) => {
     if (rotEl) rotEl.checked = renderer.autoRotate;
   } else if (e.key.toLowerCase() === 'g') {
     sourceDrawerEl.classList.toggle('hidden');
-  } else if (e.key >= '1' && e.key <= '7') {
+  } else if (e.key >= '1' && e.key <= '8') {
     const geo = GEO_KEYS[Number(e.key) - 1];
     if (geo) {
       document.querySelectorAll('[data-geo]').forEach((b) => b.classList.toggle('active', b.dataset.geo === geo));

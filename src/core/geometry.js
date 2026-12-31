@@ -341,6 +341,83 @@ export function createCoastalRock(radius = 0.96, latBands = 36, lonBands = 40) {
   };
 }
 
+export function createSpiralShell(turns = 2.6, spiralSegs = 68, tubeSegs = 24) {
+  const positions = [];
+  const normals = [];
+  const uvs = [];
+  const indices = [];
+
+  for (let i = 0; i <= spiralSegs; i++) {
+    const u = i / spiralSegs;
+    const theta = u * turns * Math.PI * 2;
+    const growth = Math.pow(u, 1.35);
+    const orbitR = 0.06 + growth * 0.56;
+    const tubeR = 0.03 + growth * 0.36;
+    const centerY = (0.52 - u * 1.15) * 0.92;
+
+    const cosT = Math.cos(theta);
+    const sinT = Math.sin(theta);
+
+    for (let j = 0; j <= tubeSegs; j++) {
+      const v = j / tubeSegs;
+      const phi = v * Math.PI * 2;
+      const rib = 1.0 + 0.06 * Math.sin(theta * 6.0);
+      const localR = tubeR * rib;
+      const r = orbitR + localR * Math.cos(phi);
+      const x = r * cosT;
+      const z = r * sinT;
+      const y = centerY + localR * Math.sin(phi);
+
+      positions.push(x, y, z);
+      normals.push(0, 0, 0);
+      uvs.push(u, v);
+    }
+  }
+
+  for (let i = 0; i < spiralSegs; i++) {
+    for (let j = 0; j < tubeSegs; j++) {
+      const a = i * (tubeSegs + 1) + j;
+      const b = a + tubeSegs + 1;
+      indices.push(a, b, a + 1);
+      indices.push(b, b + 1, a + 1);
+    }
+  }
+
+  for (let i = 0; i < indices.length; i += 3) {
+    const ia = indices[i] * 3;
+    const ib = indices[i + 1] * 3;
+    const ic = indices[i + 2] * 3;
+    const ux = positions[ib] - positions[ia];
+    const uy = positions[ib + 1] - positions[ia + 1];
+    const uz = positions[ib + 2] - positions[ia + 2];
+    const vx = positions[ic] - positions[ia];
+    const vy = positions[ic + 1] - positions[ia + 1];
+    const vz = positions[ic + 2] - positions[ia + 2];
+    const nx = uy * vz - uz * vy;
+    const ny = uz * vx - ux * vz;
+    const nz = ux * vy - uy * vx;
+    for (const idx of [ia, ib, ic]) {
+      normals[idx] += nx;
+      normals[idx + 1] += ny;
+      normals[idx + 2] += nz;
+    }
+  }
+
+  for (let i = 0; i < normals.length; i += 3) {
+    const len = Math.hypot(normals[i], normals[i + 1], normals[i + 2]) || 1;
+    normals[i] /= len;
+    normals[i + 1] /= len;
+    normals[i + 2] /= len;
+  }
+
+  return {
+    positions: new Float32Array(positions),
+    normals: new Float32Array(normals),
+    uvs: new Float32Array(uvs),
+    indices: new Uint16Array(indices),
+  };
+}
+
 export const GEOMETRY_BUILDERS = {
   sphere: createSphere,
   torus: createTorus,
@@ -349,4 +426,5 @@ export const GEOMETRY_BUILDERS = {
   terrain: createTerrain,
   pottery: createPotteryVessel,
   rock: createCoastalRock,
+  shell: createSpiralShell,
 };
