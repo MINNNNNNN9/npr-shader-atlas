@@ -2,7 +2,7 @@
 
 **WebGL2 / WGSL 風格化與自然材質圖鑑（Procedural Stylized & Natural Shader Atlas）**
 
-延續 3D 風格化美術與 *Islefire（嶼火）* 的視覺方向，打造一個**零外部依賴、開啟瀏覽器即可即時調參**的純程式碼程序化材質與著色器庫。
+聚焦於 3D 風格化美術與台灣自然生態地景，打造一個**零外部依賴、開啟瀏覽器即可即時調參**的純程式碼程序化材質與著色器庫。
 
 > 專案已配置 GitHub Actions 自動部署至 **GitHub Pages**（見 `.github/workflows/deploy-pages.yml`），推上 `main` 即自動建置並發布線上互動版工作室。
 
