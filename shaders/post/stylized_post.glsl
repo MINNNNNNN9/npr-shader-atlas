@@ -14,6 +14,7 @@ uniform float uBloomStrength;
 uniform float uPaperGrain;
 uniform float uVignette;
 uniform float uSaturation;
+uniform float uColorTemp;
 
 #include "math/hash.glsl"
 
@@ -104,9 +105,15 @@ void main() {
     base += (bloomAccum / max(weightSum, 0.001)) * uBloomStrength * 1.15;
   }
 
-  // Saturation grading
+  // Saturation & warm-cool color temperature grading
   float gray = luma(base);
   vec3 color = mix(vec3(gray), base, uSaturation);
+  if (abs(uColorTemp) > 0.001) {
+    vec3 warmTint = vec3(1.12, 1.02, 0.88);
+    vec3 coolTint = vec3(0.88, 0.98, 1.14);
+    vec3 tempGain = (uColorTemp > 0.0) ? mix(vec3(1.0), warmTint, uColorTemp) : mix(vec3(1.0), coolTint, -uColorTemp);
+    color *= tempGain;
+  }
 
   // Rotated Ben-Day / comic halftone dot screen pass
   if (uHalftoneMix > 0.001) {

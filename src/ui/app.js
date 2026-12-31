@@ -241,6 +241,7 @@ bindPostSlider('post-bloom', 'post-bloom-val', 'bloomStrength');
 bindPostSlider('post-grain', 'post-grain-val', 'paperGrain');
 bindPostSlider('post-vignette', 'post-vignette-val', 'vignette');
 bindPostSlider('post-sat', 'post-sat-val', 'saturation');
+bindPostSlider('post-temp', 'post-temp-val', 'colorTemp');
 
 // Dual-material split-screen compare controls
 async function loadCompareMaterial(id) {
