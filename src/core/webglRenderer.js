@@ -49,6 +49,7 @@ export class WebGLAtlasRenderer {
       saturation: 1.05,
       colorTemp: 0.0,
     };
+    this.displacement = { mode: 0, amplitude: 0.0 };
     this.autoRotate = true;
     this.modelAngle = 0;
 
@@ -169,7 +170,7 @@ export class WebGLAtlasRenderer {
 
     gl.bindVertexArray(null);
 
-    if (name === 'plane' || name === 'terrain' || name === 'pottery' || name === 'shell') {
+    if (name === 'plane' || name === 'terrain' || name === 'pottery' || name === 'shell' || name === 'ocean') {
       gl.disable(gl.CULL_FACE);
     } else {
       gl.enable(gl.CULL_FACE);
@@ -217,6 +218,8 @@ export class WebGLAtlasRenderer {
       'uTime',
       'uCameraPos',
       'uLightDir',
+      'uDisplaceMode',
+      'uDisplaceAmp',
     ];
     for (const name of standardNames) {
       locations.set(name, gl.getUniformLocation(prog, name));
@@ -282,6 +285,8 @@ export class WebGLAtlasRenderer {
     gl.uniform1f(locs.get('uTime'), shared.timeSec);
     gl.uniform3fv(locs.get('uCameraPos'), shared.camPos);
     gl.uniform3fv(locs.get('uLightDir'), shared.lightDir);
+    gl.uniform1f(locs.get('uDisplaceMode'), this.displacement.mode);
+    gl.uniform1f(locs.get('uDisplaceAmp'), this.displacement.amplitude);
 
     for (const u of uniforms) {
       const loc = locs.get(u.name);
@@ -316,7 +321,7 @@ export class WebGLAtlasRenderer {
 
     gl.viewport(0, 0, w, h);
     gl.enable(gl.DEPTH_TEST);
-    if (this.currentGeometry === 'plane' || this.currentGeometry === 'terrain' || this.currentGeometry === 'pottery' || this.currentGeometry === 'shell') {
+    if (this.currentGeometry === 'plane' || this.currentGeometry === 'terrain' || this.currentGeometry === 'pottery' || this.currentGeometry === 'shell' || this.currentGeometry === 'ocean') {
       gl.disable(gl.CULL_FACE);
     } else {
       gl.enable(gl.CULL_FACE);

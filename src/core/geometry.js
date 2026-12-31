@@ -120,7 +120,7 @@ export function createCube(size = 1.45) {
   };
 }
 
-export function createPlane(size = 2.0, segs = 32) {
+export function createPlane(size = 2.0, segs = 64) {
   const positions = [];
   const normals = [];
   const uvs = [];
@@ -418,6 +418,41 @@ export function createSpiralShell(turns = 2.6, spiralSegs = 68, tubeSegs = 24) {
   };
 }
 
+export function createOceanSurface(size = 3.2, segs = 112) {
+  const positions = [];
+  const normals = [];
+  const uvs = [];
+  const indices = [];
+
+  for (let j = 0; j <= segs; j++) {
+    const v = j / segs;
+    const z = (v - 0.5) * size;
+    for (let i = 0; i <= segs; i++) {
+      const u = i / segs;
+      const x = (u - 0.5) * size;
+      positions.push(x, 0, z);
+      normals.push(0, 1, 0);
+      uvs.push(u, v);
+    }
+  }
+
+  for (let j = 0; j < segs; j++) {
+    for (let i = 0; i < segs; i++) {
+      const a = j * (segs + 1) + i;
+      const b = a + segs + 1;
+      indices.push(a, b, a + 1);
+      indices.push(a + 1, b, b + 1);
+    }
+  }
+
+  return {
+    positions: new Float32Array(positions),
+    normals: new Float32Array(normals),
+    uvs: new Float32Array(uvs),
+    indices: new Uint16Array(indices),
+  };
+}
+
 export const GEOMETRY_BUILDERS = {
   sphere: createSphere,
   torus: createTorus,
@@ -427,4 +462,5 @@ export const GEOMETRY_BUILDERS = {
   pottery: createPotteryVessel,
   rock: createCoastalRock,
   shell: createSpiralShell,
+  ocean: createOceanSurface,
 };

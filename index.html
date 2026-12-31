@@ -45,9 +45,14 @@
           <button class="chip-btn" data-geo="pottery">陶罐</button>
           <button class="chip-btn" data-geo="rock">岩礁</button>
           <button class="chip-btn" data-geo="shell">海螺</button>
+          <button class="chip-btn" data-geo="ocean">海面</button>
         </div>
 
         <div class="toolbar-group">
+          <label class="toggle-inline">
+            <input type="checkbox" id="auto-stage" checked />
+            <span>情境模型</span>
+          </label>
           <label class="toggle-inline">
             <input type="checkbox" id="compare-toggle" />
             <span>雙材質對比</span>
@@ -172,6 +177,32 @@
               <span id="post-temp-val">0.00</span>
             </div>
             <input type="range" id="post-temp" min="-1" max="1" step="0.05" value="0" />
+          </label>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <h3>動態幾何起伏（Vertex Motion）</h3>
+        <div class="controls-grid">
+          <label class="control-row">
+            <div class="control-meta">
+              <span>動態模式</span>
+              <span id="displace-mode-label">3D 海浪（Gerstner）</span>
+            </div>
+            <select id="displace-mode" class="chip-select" aria-label="頂點動態模式">
+              <option value="0">靜態模型</option>
+              <option value="1">3D 海浪（Gerstner）</option>
+              <option value="2">水面漣漪</option>
+              <option value="3">微風吹拂</option>
+              <option value="4">地質起伏</option>
+            </select>
+          </label>
+          <label class="control-row">
+            <div class="control-meta">
+              <span>起伏振幅</span>
+              <span id="displace-amp-val">1.00</span>
+            </div>
+            <input type="range" id="displace-amp" min="0" max="2" step="0.05" value="1" />
           </label>
         </div>
       </div>
