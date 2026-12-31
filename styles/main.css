@@ -414,6 +414,18 @@ input[type="color"] {
   pointer-events: none;
 }
 
+.preset-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.preset-bar .chip-btn {
+  padding: 5px 4px;
+  font-size: 11.5px;
+  text-align: center;
+}
+
 .hidden {
   display: none !important;
 }

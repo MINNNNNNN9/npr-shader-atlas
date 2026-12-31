@@ -222,6 +222,81 @@ async function initPostProcessing() {
   }
 }
 
+const POST_SLIDER_BINDINGS = [
+  ['post-outline', 'post-outline-val', 'outlineStrength'],
+  ['post-threshold', 'post-threshold-val', 'outlineThreshold'],
+  ['post-kuwahara', 'post-kuwahara-val', 'kuwaharaMix'],
+  ['post-halftone', 'post-halftone-val', 'halftoneMix'],
+  ['post-bloom', 'post-bloom-val', 'bloomStrength'],
+  ['post-grain', 'post-grain-val', 'paperGrain'],
+  ['post-vignette', 'post-vignette-val', 'vignette'],
+  ['post-sat', 'post-sat-val', 'saturation'],
+  ['post-temp', 'post-temp-val', 'colorTemp'],
+];
+
+const POST_PRESETS = {
+  clean: {
+    outlineStrength: 0.0,
+    outlineThreshold: 0.18,
+    kuwaharaMix: 0.0,
+    halftoneMix: 0.0,
+    bloomStrength: 0.0,
+    paperGrain: 0.18,
+    vignette: 0.28,
+    saturation: 1.05,
+    colorTemp: 0.0,
+  },
+  ink: {
+    outlineStrength: 0.86,
+    outlineThreshold: 0.14,
+    kuwaharaMix: 0.2,
+    halftoneMix: 0.42,
+    bloomStrength: 0.0,
+    paperGrain: 0.56,
+    vignette: 0.36,
+    saturation: 0.45,
+    colorTemp: -0.15,
+  },
+  oil: {
+    outlineStrength: 0.18,
+    outlineThreshold: 0.24,
+    kuwaharaMix: 0.84,
+    halftoneMix: 0.0,
+    bloomStrength: 0.35,
+    paperGrain: 0.34,
+    vignette: 0.24,
+    saturation: 1.25,
+    colorTemp: 0.15,
+  },
+  sunset: {
+    outlineStrength: 0.08,
+    outlineThreshold: 0.22,
+    kuwaharaMix: 0.12,
+    halftoneMix: 0.0,
+    bloomStrength: 0.75,
+    paperGrain: 0.22,
+    vignette: 0.38,
+    saturation: 1.2,
+    colorTemp: 0.55,
+  },
+};
+
+function applyPostPreset(presetKey) {
+  const preset = POST_PRESETS[presetKey];
+  if (!preset) return;
+  for (const [inputId, valueId, key] of POST_SLIDER_BINDINGS) {
+    const val = preset[key];
+    renderer.post[key] = val;
+    const input = document.getElementById(inputId);
+    const label = document.getElementById(valueId);
+    if (input) input.value = String(val);
+    if (label) label.textContent = val.toFixed(2);
+  }
+  document.querySelectorAll('[data-post-preset]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.postPreset === presetKey);
+  });
+}
+
 function bindPostSlider(inputId, valueId, key) {
   const input = document.getElementById(inputId);
   const label = document.getElementById(valueId);
@@ -230,18 +305,17 @@ function bindPostSlider(inputId, valueId, key) {
     const val = parseFloat(input.value);
     renderer.post[key] = val;
     label.textContent = val.toFixed(2);
+    document.querySelectorAll('[data-post-preset]').forEach((btn) => btn.classList.remove('active'));
   });
 }
 
-bindPostSlider('post-outline', 'post-outline-val', 'outlineStrength');
-bindPostSlider('post-threshold', 'post-threshold-val', 'outlineThreshold');
-bindPostSlider('post-kuwahara', 'post-kuwahara-val', 'kuwaharaMix');
-bindPostSlider('post-halftone', 'post-halftone-val', 'halftoneMix');
-bindPostSlider('post-bloom', 'post-bloom-val', 'bloomStrength');
-bindPostSlider('post-grain', 'post-grain-val', 'paperGrain');
-bindPostSlider('post-vignette', 'post-vignette-val', 'vignette');
-bindPostSlider('post-sat', 'post-sat-val', 'saturation');
-bindPostSlider('post-temp', 'post-temp-val', 'colorTemp');
+for (const [inputId, valueId, key] of POST_SLIDER_BINDINGS) {
+  bindPostSlider(inputId, valueId, key);
+}
+
+document.querySelectorAll('[data-post-preset]').forEach((btn) => {
+  btn.addEventListener('click', () => applyPostPreset(btn.dataset.postPreset));
+});
 
 // Dual-material split-screen compare controls
 async function loadCompareMaterial(id) {
