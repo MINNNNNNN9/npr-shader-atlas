@@ -47,6 +47,7 @@ export class WebGLAtlasRenderer {
       paperGrain: 0.18,
       vignette: 0.28,
       saturation: 1.05,
+      colorTemp: 0.0,
     };
     this.autoRotate = true;
     this.modelAngle = 0;
@@ -135,6 +136,7 @@ export class WebGLAtlasRenderer {
       'uPaperGrain',
       'uVignette',
       'uSaturation',
+      'uColorTemp',
     ]) {
       this.postLocations.set(name, gl.getUniformLocation(prog, name));
     }
@@ -385,6 +387,7 @@ export class WebGLAtlasRenderer {
       gl.uniform1f(this.postLocations.get('uPaperGrain'), this.post.paperGrain);
       gl.uniform1f(this.postLocations.get('uVignette'), this.post.vignette);
       gl.uniform1f(this.postLocations.get('uSaturation'), this.post.saturation);
+      gl.uniform1f(this.postLocations.get('uColorTemp'), this.post.colorTemp);
 
       gl.bindVertexArray(this.postVao);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
