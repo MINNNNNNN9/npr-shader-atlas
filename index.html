@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>npr-shader-atlas — WebGL2 風格化與自然材質圖鑑</title>
+  <link rel="stylesheet" href="./styles/main.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <header class="brand">
+        <div class="brand-badge">WebGL2 / GLSL 300 es</div>
+        <h1>NPR Shader Atlas</h1>
+        <p>純程式碼程序化自然與風格化材質庫</p>
+      </header>
+
+      <div class="filter-bar" role="tablist" aria-label="材質分類">
+        <button class="filter-btn active" data-category="all">全部</button>
+        <button class="filter-btn" data-category="natural">自然</button>
+        <button class="filter-btn" data-category="stylized">風格化</button>
+        <button class="filter-btn" data-category="noise">噪聲實驗</button>
+      </div>
+
+      <nav id="material-list" class="material-list" aria-label="材質清單"></nav>
+    </aside>
+
+    <main class="viewport-pane">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <span class="toolbar-label">模型</span>
+          <button class="chip-btn active" data-geo="sphere">球體</button>
+          <button class="chip-btn" data-geo="torus">環面</button>
+          <button class="chip-btn" data-geo="cube">方塊</button>
+          <button class="chip-btn" data-geo="plane">平面</button>
+          <button class="chip-btn" data-geo="terrain">地形</button>
+          <button class="chip-btn" data-geo="pottery">陶罐</button>
+          <button class="chip-btn" data-geo="rock">岩礁</button>
+        </div>
+
+        <div class="toolbar-group">
+          <label class="toggle-inline">
+            <input type="checkbox" id="compare-toggle" />
+            <span>雙材質對比</span>
+          </label>
+          <select id="compare-select" class="chip-select hidden" aria-label="右側對比材質"></select>
+          <input type="range" id="compare-split" class="split-slider hidden" min="0.15" max="0.85" step="0.01" value="0.5" aria-label="分割比例" />
+          <label class="toggle-inline">
+            <input type="checkbox" id="auto-rotate" checked />
+            <span>自動旋轉</span>
+          </label>
+          <button id="toggle-source" class="chip-btn">檢視 GLSL</button>
+          <span id="status-pill" class="status-pill">編譯中...</span>
+          <span id="fps-counter" class="fps-pill">-- FPS</span>
+        </div>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="gl-canvas"></canvas>
+        <div id="split-divider" class="split-divider hidden"></div>
+        <div class="viewport-hint">拖曳旋轉視角 · 滾輪縮放</div>
+      </div>
+
+      <section id="source-drawer" class="source-drawer hidden" aria-label="組裝後 GLSL / WGSL 原始碼">
+        <div class="source-header">
+          <div class="toolbar-group">
+            <span id="source-title">GLSL 原始碼</span>
+            <button id="tab-glsl" class="chip-btn active">GLSL 300 es</button>
+            <button id="tab-wgsl" class="chip-btn">WGSL (WebGPU)</button>
+          </div>
+          <div class="toolbar-group">
+            <button id="export-shader" class="chip-btn">下載著色器</button>
+            <button id="close-source" class="chip-btn">關閉</button>
+          </div>
+        </div>
+        <pre id="source-code"></pre>
+      </section>
+    </main>
+
+    <aside class="inspector">
+      <div class="inspector-header">
+        <div>
+          <h2 id="active-title">-</h2>
+          <p id="active-subtitle" class="subtitle">-</p>
+        </div>
+        <div class="toolbar-group">
+          <button id="copy-preset" class="chip-btn">分享連結</button>
+          <button id="reset-params" class="chip-btn">重設</button>
+        </div>
+      </div>
+
+      <p id="active-desc" class="material-desc"></p>
+
+      <div class="panel-section">
+        <h3>材質參數（Uniforms）</h3>
+        <div id="uniform-controls" class="controls-grid"></div>
+      </div>
+
+      <div class="panel-section">
+        <h3>後處理 Pass（Post-Processing）</h3>
+        <div class="controls-grid">
+          <label class="control-row">
+            <div class="control-meta">
+              <span>Sobel 輪廓線</span>
+              <span id="post-outline-val">0.00</span>
+            </div>
+            <input type="range" id="post-outline" min="0" max="1" step="0.02" value="0" />
+          </label>
+          <label class="control-row">
+            <div class="control-meta">
+              <span>輪廓靈敏門檻</span>
+              <span id="post-threshold-val">0.18</span>
+            </div>
+            <input type="range" id="post-threshold" min="0.05" max="0.55" step="0.01" value="0.18" />
+          </label>
+          <label class="control-row">
+            <div class="control-meta">
+              <span>Kuwahara 油畫濾鏡</span>
+              <span id="post-kuwahara-val">0.00</span>
+            </div>
+            <input type="range" id="post-kuwahara" min="0" max="1" step="0.02" value="0" />
+          </label>
+          <label class="control-row">
+            <div class="control-meta">
+              <span>網點版畫（Halftone）</span>
+              <span id="post-halftone-val">0.00</span>
+            </div>
+            <input type="range" id="post-halftone" min="0" max="1" step="0.02" value="0" />
+          </label>
+          <label class="control-row">
+            <div class="control-meta">
+              <span>手繪紙紋顆粒</span>
+              <span id="post-grain-val">0.18</span>
+            </div>
+            <input type="range" id="post-grain" min="0" max="1" step="0.02" value="0.18" />
+          </label>
+          <label class="control-row">
+            <div class="control-meta">
+              <span>黑潮海霧暗角</span>
+              <span id="post-vignette-val">0.28</span>
+            </div>
+            <input type="range" id="post-vignette" min="0" max="0.85" step="0.02" value="0.28" />
+          </label>
+          <label class="control-row">
+            <div class="control-meta">
+              <span>色彩飽和度</span>
+              <span id="post-sat-val">1.05</span>
+            </div>
+            <input type="range" id="post-sat" min="0.2" max="1.8" step="0.05" value="1.05" />
+          </label>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <h3>全域光源方向</h3>
+        <div class="controls-grid">
+          <label class="control-row">
+            <div class="control-meta">
+              <span>水平方位角</span>
+              <span id="light-az-val">43°</span>
+            </div>
+            <input type="range" id="light-azimuth" min="0" max="6.28" step="0.05" value="0.75" />
+          </label>
+          <label class="control-row">
+            <div class="control-meta">
+              <span>光源仰角</span>
+              <span id="light-el-val">49°</span>
+            </div>
+            <input type="range" id="light-elevation" min="-0.6" max="1.45" step="0.05" value="0.85" />
+          </label>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script type="module" src="./src/ui/app.js"></script>
+</body>
+</html>

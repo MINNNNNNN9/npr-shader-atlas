@@ -1,0 +1,23 @@
+{
+  "name": "npr-shader-atlas",
+  "version": "0.1.0",
+  "description": "WebGL2 / WGSL stylized & natural procedural material shader atlas inspired by Taiwan's coastal and island ecology.",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs",
+    "validate:shaders": "node scripts/validate-shaders.mjs",
+    "test": "node scripts/validate-shaders.mjs"
+  },
+  "keywords": [
+    "webgl2",
+    "wgsl",
+    "glsl",
+    "npr",
+    "stylized",
+    "procedural-materials",
+    "shaders",
+    "taiwan"
+  ],
+  "author": "MINNNNNNN9",
+  "license": "MIT"
+}
