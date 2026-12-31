@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { MATERIAL_CATALOG } from '../src/core/catalog.js';
 import { composeShaderSource } from '../src/core/shaderComposer.js';
+import { getStagePresetForMaterial } from '../src/core/stagePresets.js';
+import { exportGodot4Shader } from '../src/core/godotExporter.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -196,9 +198,29 @@ async function main() {
     validateWgslFile(wgslSource, mat.wgslPath, useNaga);
     validatedCount += 1;
     console.log(`  [PASS] ${mat.id} WGSL mirror (${mat.wgslPath})`);
+
+    const stage = getStagePresetForMaterial(mat.id);
+    const gdSource = exportGodot4Shader({
+      material: mat,
+      composedGlsl: fragSource,
+      activeUniforms: mat.uniforms,
+      lightDir: [0.45, 0.75, 0.48],
+      displacement: { mode: stage.displaceMode, amplitude: stage.displaceAmp },
+      geometry: stage.geometry,
+    });
+    checkBalancedDelimiters(gdSource, `${mat.id}.gdshader`);
+    if (!gdSource.includes('shader_type spatial;') || !gdSource.includes('void vertex()') || !gdSource.includes('void fragment()') || !gdSource.includes('ALBEDO =')) {
+      throw new Error(`${mat.id}.gdshader: invalid Godot 4 spatial shader structure`);
+    }
+    for (const forbidden of ['#version', 'precision highp', 'fragColor', 'uTime', 'uCameraPos', 'vUv']) {
+      if (gdSource.includes(forbidden)) {
+        throw new Error(`${mat.id}.gdshader: unconverted GLSL token "${forbidden}"`);
+      }
+    }
+    validatedCount += 1;
   }
 
-  console.log(`\nAll ${validatedCount} shaders (GLSL + WGSL) passed validation.`);
+  console.log(`\nAll ${validatedCount} shaders (GLSL + WGSL + Godot 4 export) passed validation.`);
 }
 
 main().catch((err) => {
