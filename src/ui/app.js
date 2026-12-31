@@ -24,8 +24,10 @@ const compareToggleEl = document.getElementById('compare-toggle');
 const compareSelectEl = document.getElementById('compare-select');
 const compareSplitEl = document.getElementById('compare-split');
 const splitDividerEl = document.getElementById('split-divider');
+const materialSearchEl = document.getElementById('material-search');
 
 let activeCategory = 'all';
+let searchQuery = '';
 let activeMaterialId = MATERIAL_CATALOG[0].id;
 let compareMaterialId = MATERIAL_CATALOG[1].id;
 let activeUniforms = [];
@@ -47,9 +49,25 @@ function updateCategoryCounts() {
 
 function renderMaterialList() {
   materialListEl.innerHTML = '';
-  const items = MATERIAL_CATALOG.filter(
-    (m) => activeCategory === 'all' || m.category === activeCategory
-  );
+  const q = searchQuery.trim().toLowerCase();
+  const items = MATERIAL_CATALOG.filter((m) => {
+    if (activeCategory !== 'all' && m.category !== activeCategory) return false;
+    if (!q) return true;
+    return (
+      m.name.toLowerCase().includes(q) ||
+      m.enName.toLowerCase().includes(q) ||
+      m.id.toLowerCase().includes(q) ||
+      m.description.toLowerCase().includes(q)
+    );
+  });
+
+  if (items.length === 0) {
+    const empty = document.createElement('p');
+    empty.className = 'empty-state';
+    empty.textContent = '找不到符合條件的材質';
+    materialListEl.appendChild(empty);
+    return;
+  }
 
   for (const item of items) {
     const btn = document.createElement('button');
@@ -317,6 +335,14 @@ copyPresetBtn.addEventListener('click', async () => {
     }, 1400);
   }
 });
+
+// Search input filter
+if (materialSearchEl) {
+  materialSearchEl.addEventListener('input', () => {
+    searchQuery = materialSearchEl.value;
+    renderMaterialList();
+  });
+}
 
 // Category filters
 document.querySelectorAll('.filter-btn').forEach((btn) => {
