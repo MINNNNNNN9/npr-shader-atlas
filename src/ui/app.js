@@ -2,6 +2,7 @@ import { MATERIAL_CATALOG } from '../core/catalog.js';
 import { composeShaderSource, createBrowserShaderLoader } from '../core/shaderComposer.js';
 import { WebGLAtlasRenderer } from '../core/webglRenderer.js';
 import { DISPLACE_MODE_LABELS, getStagePresetForMaterial } from '../core/stagePresets.js';
+import { exportGodot4Shader } from '../core/godotExporter.js';
 
 const loadShader = createBrowserShaderLoader('./shaders/');
 const canvas = document.getElementById('gl-canvas');
@@ -19,7 +20,9 @@ const sourceTitleEl = document.getElementById('source-title');
 const sourceCodeEl = document.getElementById('source-code');
 const tabGlslBtn = document.getElementById('tab-glsl');
 const tabWgslBtn = document.getElementById('tab-wgsl');
+const tabGodotBtn = document.getElementById('tab-godot');
 const exportBtn = document.getElementById('export-shader');
+const exportGodotBtn = document.getElementById('export-godot');
 const copyPresetBtn = document.getElementById('copy-preset');
 const compareToggleEl = document.getElementById('compare-toggle');
 const compareSelectEl = document.getElementById('compare-select');
@@ -118,6 +121,7 @@ function renderUniformControls() {
       input.addEventListener('input', () => {
         u.value = parseFloat(input.value);
         valSpan.textContent = u.value.toFixed(2);
+        if (activeSourceTab === 'godot') refreshSourceInspector();
       });
 
       label.append(meta, input);
@@ -133,6 +137,7 @@ function renderUniformControls() {
       input.value = u.value;
       input.addEventListener('input', () => {
         u.value = input.value;
+        if (activeSourceTab === 'godot') refreshSourceInspector();
       });
 
       row.append(nameSpan, input);
@@ -141,14 +146,50 @@ function renderUniformControls() {
   }
 }
 
+function getCurrentLightDir() {
+  const cosE = Math.cos(renderer.light.elevation);
+  return [
+    cosE * Math.sin(renderer.light.azimuth),
+    Math.sin(renderer.light.elevation),
+    cosE * Math.cos(renderer.light.azimuth),
+  ];
+}
+
+function buildCurrentGodotSource() {
+  const mat = MATERIAL_CATALOG.find((m) => m.id === activeMaterialId);
+  if (!mat || !currentGlslSource) return '';
+  return exportGodot4Shader({
+    material: mat,
+    composedGlsl: currentGlslSource,
+    activeUniforms,
+    lightDir: getCurrentLightDir(),
+    displacement: renderer.displacement,
+    geometry: renderer.currentGeometry,
+  });
+}
+
+function downloadTextFile(filename, content) {
+  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 function refreshSourceInspector() {
   const mat = MATERIAL_CATALOG.find((m) => m.id === activeMaterialId);
   if (!mat) return;
 
   tabGlslBtn.classList.toggle('active', activeSourceTab === 'glsl');
   tabWgslBtn.classList.toggle('active', activeSourceTab === 'wgsl');
+  if (tabGodotBtn) tabGodotBtn.classList.toggle('active', activeSourceTab === 'godot');
 
-  if (activeSourceTab === 'wgsl') {
+  if (activeSourceTab === 'godot') {
+    sourceTitleEl.textContent = `Godot 4 (.gdshader) — ${mat.id}.gdshader`;
+    sourceCodeEl.textContent = buildCurrentGodotSource();
+  } else if (activeSourceTab === 'wgsl') {
     if (mat.wgslPath && currentWgslSource) {
       sourceTitleEl.textContent = `WGSL — ${mat.wgslPath}`;
       sourceCodeEl.textContent = currentWgslSource;
@@ -387,19 +428,31 @@ tabWgslBtn.addEventListener('click', () => {
   activeSourceTab = 'wgsl';
   refreshSourceInspector();
 });
+if (tabGodotBtn) {
+  tabGodotBtn.addEventListener('click', () => {
+    activeSourceTab = 'godot';
+    refreshSourceInspector();
+  });
+}
 
 exportBtn.addEventListener('click', () => {
+  if (activeSourceTab === 'godot') {
+    downloadTextFile(`${activeMaterialId}.gdshader`, buildCurrentGodotSource());
+    return;
+  }
   const isWgsl = activeSourceTab === 'wgsl' && currentWgslSource;
   const content = isWgsl ? currentWgslSource : currentGlslSource;
   const ext = isWgsl ? 'wgsl' : 'glsl';
-  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${activeMaterialId}.${ext}`;
-  a.click();
-  URL.revokeObjectURL(url);
+  downloadTextFile(`${activeMaterialId}.${ext}`, content);
 });
+
+if (exportGodotBtn) {
+  exportGodotBtn.addEventListener('click', () => {
+    const gdSource = buildCurrentGodotSource();
+    if (!gdSource) return;
+    downloadTextFile(`${activeMaterialId}.gdshader`, gdSource);
+  });
+}
 
 copyPresetBtn.addEventListener('click', async () => {
   const params = new URLSearchParams();
