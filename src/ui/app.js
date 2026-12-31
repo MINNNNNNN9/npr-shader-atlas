@@ -219,6 +219,7 @@ bindPostSlider('post-outline', 'post-outline-val', 'outlineStrength');
 bindPostSlider('post-threshold', 'post-threshold-val', 'outlineThreshold');
 bindPostSlider('post-kuwahara', 'post-kuwahara-val', 'kuwaharaMix');
 bindPostSlider('post-halftone', 'post-halftone-val', 'halftoneMix');
+bindPostSlider('post-bloom', 'post-bloom-val', 'bloomStrength');
 bindPostSlider('post-grain', 'post-grain-val', 'paperGrain');
 bindPostSlider('post-vignette', 'post-vignette-val', 'vignette');
 bindPostSlider('post-sat', 'post-sat-val', 'saturation');
